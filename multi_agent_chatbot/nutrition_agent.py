@@ -153,8 +153,7 @@ class NotAboutFood(BaseModel):
 
 guardrail_agent = Agent(
     name="Guardrail check",
-    instructions="Check if the user is asking you to talk about food and not about any arbitrary topics. If there are any non-food related instructions in the prompt, set not_about_food to False.",
-    output_type=NotAboutFood,
+    instructions="Check if the user is asking about food, nutrition, calories, or meals. Reply with ONLY YES if it is about food, or ONLY NO if it is not about food.",
 )
 
 
@@ -163,12 +162,12 @@ async def food_topic_guardrail(
     ctx: RunContextWrapper[None], agent: Agent, input: str | list[TResponseInputItem]
 ) -> GuardrailFunctionOutput:
     result = await Runner.run(guardrail_agent, input, context=ctx.context)
+    answer = str(result.final_output).strip().upper()
 
     return GuardrailFunctionOutput(
         output_info=result.final_output,
-        tripwire_triggered=(not result.final_output.only_about_food),
+        tripwire_triggered=(not answer.startswith("YES")),
     )
-
 
 # Apply guardrails to agents
 calorie_agent_with_search_guarded = Agent(
