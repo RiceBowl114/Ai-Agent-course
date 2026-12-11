@@ -29,29 +29,32 @@ async def on_message(message: cl.Message):
         session=session,
     )
 
-    msg = cl.Message(content="")
-    async for event in result.stream_events():
-        # Stream final message text to screen
-        if event.type == "raw_response_event" and isinstance(
-            event.data, ResponseTextDeltaEvent
-        ):
-            await msg.stream_token(token=event.data.delta)
-            print(event.data.delta, end="", flush=True)
+       msg = cl.Message(content="")
+    try:
+        async for event in result.stream_events():
+            # Stream final message text to screen
+            if event.type == "raw_response_event" and isinstance(
+                event.data, ResponseTextDeltaEvent
+            ):
+                await msg.stream_token(token=event.data.delta)
+                print(event.data.delta, end="", flush=True)
 
-        elif (
-            event.type == "raw_response_event"
-            and hasattr(event.data, "item")
-            and hasattr(event.data.item, "type")
-            and event.data.item.type == "function_call"
-            and len(event.data.item.arguments) > 0
-        ):
-            with cl.Step(name=f"{event.data.item.name}", type="tool") as step:
-                step.input = event.data.item.arguments
-                print(
-                    f"\nTool call: {
-                        event.data.item.name} with args: {
-                        event.data.item.arguments}"
-                )
+            elif (
+                event.type == "raw_response_event"
+                and hasattr(event.data, "item")
+                and hasattr(event.data.item, "type")
+                and event.data.item.type == "function_call"
+                and len(event.data.item.arguments) > 0
+            ):
+                with cl.Step(name=f"{event.data.item.name}", type="tool") as step:
+                    step.input = event.data.item.arguments
+                    print(
+                        f"\nTool call: {
+                            event.data.item.name} with args: {
+                            event.data.item.arguments}"
+                    )
+    except InputGuardrailTripwireTriggered:
+        msg.content = "Sorry, I can only answer questions about food and nutrition!"
 
     await msg.update()
 
