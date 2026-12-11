@@ -29,8 +29,8 @@ async def on_message(message: cl.Message):
         session=session,
     )
 
-       msg = cl.Message(content="")
-       try:
+    msg = cl.Message(content="")
+    try:
         async for event in result.stream_events():
             # Stream final message text to screen
             if event.type == "raw_response_event" and isinstance(
